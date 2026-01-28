@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wildlife Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #eee;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Left Side - Live Detection */
+        .live-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            background: #000;
+        }
+
+        #videoElement,
+        #canvasElement {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #videoElement {
+            display: block;
+        }
+
+        #canvasElement {
+            display: none;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .status.active {
+            background: #155724;
+            color: #d4edda;
+        }
+
+        .status.inactive {
+            background: #721c24;
+            color: #f8d7da;
+        }
+
+        .stats {
+            margin-top: 20px;
+            padding: 20px;
+            background: #16213e;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stats h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .detection-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .detection-item {
+            background: #0f3460;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        /* Right Side - Events Panel */
+        .events-section {
+            width: 400px;
+            background: #16213e;
+            display: flex;
+            flex-direction: column;
+            border-left: 2px solid #0f3460;
+        }
+
+        .events-header {
+            padding: 20px;
+            background: #0f3460;
+            border-bottom: 2px solid #1a1a2e;
+        }
+
+        .events-header h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .events-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .event-card {
+            background: #0f3460;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .event-card:hover {
+            border-color: #667eea;
+            transform: translateX(-5px);
+        }
+
+        .event-card.selected {
+            border-color: #764ba2;
+            background: #1a2947;
+        }
+
+        .event-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .event-meta {
+            font-size: 12px;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .event-animal {
+            font-size: 11px;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .event-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .event-badge.info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .event-badge.warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .event-badge.danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .no-events {
+            text-align: center;
+            color: #aaa;
+            padding: 40px 20px;
+        }
+
+        /* Modal for Event Details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #16213e;
+            border-radius: 15px;
+            max-width: 1000px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            background: #0f3460;
+            border-radius: 15px 15px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: #f5576c;
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            line-height: 1;
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .video-player {
+            width: 100%;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #eventVideo {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-top: 15px;
+            padding: 15px;
+            background: #0f3460;
+            border-radius: 8px;
+        }
+
+        .video-controls button {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .fps-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        .fps-control label {
+            font-size: 13px;
+            color: #aaa;
+        }
+
+        .fps-control input {
+            width: 80px;
+            padding: 6px;
+            background: #1a2947;
+            border: 1px solid #667eea;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .event-details {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .event-details h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #aaa;
+            width: 150px;
+        }
+
+        .detail-value {
+            color: #fff;
+        }
+
+        .frame-count {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin-top: 10px;
+        }
+
+        .wildlife-info {
+            background: #1a2947;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .wildlife-info h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .wildlife-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .wildlife-title {
+            flex: 1;
+        }
+
+        .scientific-name {
+            font-style: italic;
+            color: #aaa;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .conservation-badge {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .conservation-badge.CR {
+            background: #dc3545;
+            color: white;
+        }
+
+        .conservation-badge.EN {
+            background: #fd7e14;
+            color: white;
+        }
+
+        .conservation-badge.VU {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .conservation-badge.NT {
+            background: #28a745;
+            color: white;
+        }
+
+        .conservation-badge.LC {
+            background: #20c997;
+            color: white;
+        }
+
+        .wildlife-section {
+            margin-bottom: 15px;
+        }
+
+        .wildlife-section-title {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+
+        .wildlife-section-content {
+            color: #ddd;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .danger-warning {
+            background: #dc3545;
+            color: white;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #aaa;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .stat-value.high {
+            color: #dc3545;
+        }
+
+        .stat-value.medium {
+            color: #ffc107;
+        }
+
+        .stat-value.low {
+            color: #28a745;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0f3460;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Left Side: Live Detection -->
+        <div class="live-section">
+            <div class="header">
+                <h1>🎥 Wildlife Detection System</h1>
+            </div>
+
+            <div class="video-container">
+                <video id="videoElement" autoplay playsinline></video>
+                <canvas id="canvasElement"></canvas>
+            </div>
+
+            <div class="controls">
+                <button id="startBtn" class="btn-primary">Start Detection</button>
+                <button id="stopBtn" class="btn-danger" disabled>Stop Detection</button>
+            </div>
+
+            <div id="status" class="status inactive">Camera Inactive</div>
+
+            <div class="stats">
+                <h3>Detection Results</h3>
+                <div id="detectionCount">Detected Objects: 0</div>
+                <div class="detection-list" id="detectionList"></div>
+            </div>
+        </div>
+
+        <!-- Right Side: Events Panel -->
+        <div class="events-section">
+            <div class="events-header">
+                <h2>📋 Detection Events</h2>
+            </div>
+            <div class="events-list" id="eventsList">
+                <div class="no-events">No events yet. Start detection to capture wildlife!</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Detail Modal -->
+    <div id="eventModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Event Details</h2>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="video-player">
+                    <img id="eventVideo" src="" alt="Event frame">
+                </div>
+
+                <div class="video-controls">
+                    <button class="btn-primary" onclick="playVideo()">▶ Play</button>
+                    <button class="btn-danger" onclick="pauseVideo()">⏸ Pause</button>
+                    <button class="btn-primary" onclick="restartVideo()">⏮ Restart</button>
+                    <div class="fps-control">
+                        <label for="fpsInput">FPS:</label>
+                        <input type="number" id="fpsInput" value="10" min="1" max="60">
+                    </div>
+                </div>
+
+                <div class="event-details" id="eventDetailsContent">
+                    <!-- Event details will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Live Detection Variables
+        const video = document.getElementById('videoElement');
+        const canvas = document.getElementById('canvasElement');
+        const ctx = canvas.getContext('2d');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const statusDiv = document.getElementById('status');
+        const detectionCount = document.getElementById('detectionCount');
+        const detectionList = document.getElementById('detectionList');
+        const eventsList = document.getElementById('eventsList');
+
+        let stream = null;
+        let isDetecting = false;
+        let animationId = null;
+
+        // Video Player Variables
+        let currentEventMedia = null;
+        let videoPlaybackInterval = null;
+        let currentFrameIndex = 0;
+
+        // Start Detection
+        startBtn.addEventListener('click', async () => {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    }
+                });
+                video.srcObject = stream;
+
+                video.onloadedmetadata = () => {
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    isDetecting = true;
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    statusDiv.textContent = 'Camera Active - Running Detection';
+                    statusDiv.className = 'status active';
+                    detectFrame();
+                };
+            } catch (err) {
+                alert('Error accessing camera: ' + err.message);
+                console.error(err);
+            }
+        });
+
+        // Stop Detection
+        stopBtn.addEventListener('click', () => {
+            stopDetection();
+        });
+
+        function stopDetection() {
+            isDetecting = false;
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            statusDiv.textContent = 'Camera Inactive';
+            statusDiv.className = 'status inactive';
+            detectionCount.textContent = 'Detected Objects: 0';
+            detectionList.innerHTML = '';
+        }
+
+        // Detection Frame Loop
+        async function detectFrame() {
+            if (!isDetecting) return;
+
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+
+            try {
+                const response = await fetch('/detect-frame', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ image: imageData })
+                });
+
+                const result = await response.json();
+
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = result.image;
+
+                detectionCount.textContent = `Detected Objects: ${result.detections.length}`;
+
+                detectionList.innerHTML = '';
+                const detectionMap = {};
+                result.detections.forEach(det => {
+                    detectionMap[det.class] = (detectionMap[det.class] || 0) + 1;
+                });
+
+                for (const [className, count] of Object.entries(detectionMap)) {
+                    const item = document.createElement('div');
+                    item.className = 'detection-item';
+                    item.textContent = `${className}: ${count}`;
+                    detectionList.appendChild(item);
+                }
+
+                video.style.display = 'none';
+                canvas.style.display = 'block';
+
+            } catch (err) {
+                console.error('Detection error:', err);
+            }
+
+            setTimeout(() => {
+                animationId = requestAnimationFrame(detectFrame);
+            }, 100); // ~10 FPS
+        }
+
+        // Load Events
+        async function loadEvents() {
+            try {
+                const response = await fetch('/api/v1/events?limit=50');
+                const data = await response.json();
+                
+                if (data.events && data.events.length > 0) {
+                    displayEvents(data.events);
+                } else {
+                    eventsList.innerHTML = '<div class="no-events">No events yet. Start detection to capture wildlife!</div>';
+                }
+            } catch (err) {
+                console.error('Error loading events:', err);
+            }
+        }
+
+        // Wildlife ID to display info mapping
+        // Maps wildlife database IDs (scientific names with underscores) to display names and icons
+        // These IDs correspond to the Wildlife table's primary key (id field)
+        // The backend queries the database by detected_class and returns the first match alphabetically
+        // Note: Multiple species can share the same detected_class (e.g., different elephant species)
+        const wildlifeIdMap = {
+            'syncerus_caffer': { name: 'Buffalo', icon: '🐃' },
+            'loxodonta_africana': { name: 'Elephant', icon: '🐘' },
+            'diceros_bicornis': { name: 'Rhino', icon: '🦏' },
+            'equus_quagga': { name: 'Zebra', icon: '🦓' }
+        };
+
+        // Display Events
+        function displayEvents(events) {
+            eventsList.innerHTML = '';
+            
+            events.forEach(event => {
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                
+                const severityClass = event.severity === 'danger' ? 'danger' : 
+                                     event.severity === 'warning' ? 'warning' : 'info';
+                
+                const startTime = new Date(event.start_timestamp).toLocaleString();
+                
+                // Get animal info from objectId using wildlife mapping
+                let animalName = '';
+                let animalIcon = '🦁';
+                if (event.objectId && wildlifeIdMap[event.objectId]) {
+                    animalName = wildlifeIdMap[event.objectId].name;
+                    animalIcon = wildlifeIdMap[event.objectId].icon;
+                }
+                
+                card.innerHTML = `
+                    ${animalName ? `<div class="event-animal">${animalIcon} ${animalName}</div>` : ''}
+                    <div class="event-title">${event.title}</div>
+                    <div class="event-meta">${startTime}</div>
+                    <span class="event-badge ${severityClass}">${event.severity}</span>
+                `;
+                
+                card.onclick = () => openEventDetail(event.id);
+                eventsList.appendChild(card);
+            });
+        }
+
+        // Open Event Detail
+        async function openEventDetail(eventId) {
+            try {
+                // Get event details
+                const eventResponse = await fetch(`/api/v1/events/${eventId}`);
+                const event = await eventResponse.json();
+
+                // Get media
+                const mediaResponse = await fetch(`/api/v1/events/${eventId}/media`);
+                const media = await mediaResponse.json();
+
+                if (!media || !media.clips || media.clips.length === 0) {
+                    alert('No media available for this event');
+                    return;
+                }
+
+                // Get wildlife details if objectId exists
+                let wildlifeData = null;
+                let wildlifeStats = null;
+                if (event.objectId) {
+                    try {
+                        const wildlifeResponse = await fetch(`/api/v1/wildlife/${event.objectId}`);
+                        wildlifeData = await wildlifeResponse.json();
+                        
+                        // Get wildlife stats
+                        const statsResponse = await fetch(`/api/v1/wildlife/${event.objectId}/stats`);
+                        wildlifeStats = await statsResponse.json();
+                    } catch (err) {
+                        console.error('Error loading wildlife details:', err);
+                    }
+                }
+
+                currentEventMedia = media;
+                currentFrameIndex = 0;
+
+                // Update modal
+                document.getElementById('modalTitle').textContent = event.title;
+                document.getElementById('eventVideo').src = media.clips[0];
+
+                // Update event details
+                const startTime = new Date(event.start_timestamp).toLocaleString();
+                const endTime = new Date(event.end_timestamp).toLocaleString();
+                const duration = Math.round((new Date(event.end_timestamp) - new Date(event.start_timestamp)) / 1000);
+
+                let detailsHtml = `
+                    <h3>Event Information</h3>
+                    <div class="detail-row">
+                        <div class="detail-label">Type:</div>
+                        <div class="detail-value">${event.type}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Severity:</div>
+                        <div class="detail-value">${event.severity}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Start Time:</div>
+                        <div class="detail-value">${startTime}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">End Time:</div>
+                        <div class="detail-value">${endTime}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Duration:</div>
+                        <div class="detail-value">${duration} seconds</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Camera:</div>
+                        <div class="detail-value">${event.camera}</div>
+                    </div>
+                    <div class="detail-row">
+                        <div class="detail-label">Description:</div>
+                        <div class="detail-value">${event.description}</div>
+                    </div>
+                    <div class="frame-count">📹 ${media.clips.length} frames captured</div>
+                `;
+
+                // Add wildlife information if available
+                if (wildlifeData) {
+                    const conservationLabels = {
+                        'CR': 'Critically Endangered',
+                        'EN': 'Endangered',
+                        'VU': 'Vulnerable',
+                        'NT': 'Near Threatened',
+                        'LC': 'Least Concern'
+                    };
+
+                    detailsHtml += `
+                        <div class="wildlife-info">
+                            <div class="wildlife-header">
+                                <div class="wildlife-title">
+                                    <h3>🦁 ${wildlifeData.commonName}</h3>
+                                    <div class="scientific-name">${wildlifeData.scientificName}</div>
+                                </div>
+                                <span class="conservation-badge ${wildlifeData.conservationStatus}">
+                                    ${conservationLabels[wildlifeData.conservationStatus] || wildlifeData.conservationStatus}
+                                </span>
+                            </div>`;
+
+                    // Add wildlife stats if available
+                    if (wildlifeStats) {
+                        const threatClass = wildlifeStats.threatLevel >= 80 ? 'high' : 
+                                          wildlifeStats.threatLevel >= 50 ? 'medium' : 'low';
+                        
+                        detailsHtml += `
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <div class="stat-label">Threat Level</div>
+                                    <div class="stat-value ${threatClass}">${wildlifeStats.threatLevel}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Detection Accuracy</div>
+                                    <div class="stat-value">${wildlifeStats.accuracy}%</div>
+                                </div>
+                                <div class="stat-box">
+                                    <div class="stat-label">Proximity Score</div>
+                                    <div class="stat-value">${wildlifeStats.proximityScore}m</div>
+                                </div>
+                            </div>`;
+                    }
+
+                    detailsHtml += `
+                            <div class="wildlife-section">
+                                <div class="wildlife-section-title">📝 Description</div>
+                                <div class="wildlife-section-content">${wildlifeData.description}</div>
+                            </div>
+
+                            <div class="wildlife-section">
+                                <div class="wildlife-section-title">🌍 Habitat</div>
+                                <div class="wildlife-section-content">${wildlifeData.habitat}</div>
+                            </div>
+
+                            <div class="wildlife-section">
+                                <div class="wildlife-section-title">🐾 Behavior</div>
+                                <div class="wildlife-section-content">${wildlifeData.behavior}</div>
+                            </div>
+
+                            ${wildlifeData.isDangerous ? `
+                                <div class="danger-warning">
+                                    ⚠️ <span>DANGEROUS ANIMAL - Exercise extreme caution</span>
+                                </div>
+                            ` : ''}
+
+                            <div class="wildlife-section">
+                                <div class="wildlife-section-title">🛡️ Safety Information</div>
+                                <div class="wildlife-section-content">${wildlifeData.safetyInfo}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                document.getElementById('eventDetailsContent').innerHTML = detailsHtml;
+                document.getElementById('eventModal').classList.add('active');
+            } catch (err) {
+                console.error('Error loading event details:', err);
+                alert('Error loading event details');
+            }
+        }
+
+        // Close Modal
+        function closeModal() {
+            pauseVideo();
+            document.getElementById('eventModal').classList.remove('active');
+            currentEventMedia = null;
+        }
+
+        // Video Playback Functions
+        function playVideo() {
+            if (!currentEventMedia || !currentEventMedia.clips) return;
+            
+            pauseVideo(); // Stop any existing playback
+            
+            const fps = parseInt(document.getElementById('fpsInput').value) || 10;
+            const frameDelay = 1000 / fps;
+            
+            videoPlaybackInterval = setInterval(() => {
+                if (currentFrameIndex >= currentEventMedia.clips.length) {
+                    currentFrameIndex = 0; // Loop back
+                }
+                
+                document.getElementById('eventVideo').src = currentEventMedia.clips[currentFrameIndex];
+                currentFrameIndex++;
+            }, frameDelay);
+        }
+
+        function pauseVideo() {
+            if (videoPlaybackInterval) {
+                clearInterval(videoPlaybackInterval);
+                videoPlaybackInterval = null;
+            }
+        }
+
+        function restartVideo() {
+            pauseVideo();
+            currentFrameIndex = 0;
+            if (currentEventMedia && currentEventMedia.clips && currentEventMedia.clips.length > 0) {
+                document.getElementById('eventVideo').src = currentEventMedia.clips[0];
+            }
+        }
+
+        // Close modal on background click
+        document.getElementById('eventModal').addEventListener('click', (e) => {
+            if (e.target.id === 'eventModal') {
+                closeModal();
+            }
+        });
+
+        // Update FPS on change
+        document.getElementById('fpsInput').addEventListener('change', () => {
+            if (videoPlaybackInterval) {
+                playVideo(); // Restart with new FPS
+            }
+        });
+
+        // Load events on page load
+        loadEvents();
+
+        // Refresh events every 5 seconds
+        setInterval(loadEvents, 5000);
+    </script>
+</body>
+
+</html>

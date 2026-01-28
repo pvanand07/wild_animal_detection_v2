@@ -1,0 +1,91 @@
+{
+  "wildlife": [
+    {
+      "id": "syncerus_caffer",
+      "detected_class": "buffalo",
+      "commonName": "African Buffalo",
+      "scientificName": "Syncerus caffer",
+      "description": "The African buffalo is a large sub-Saharan African bovine known for its unpredictable nature and formidable horns. They are one of the 'Big Five' game animals.",
+      "habitat": "Savannas, grasslands, and woodlands across sub-Saharan Africa. They prefer areas near water sources.",
+      "behavior": "Highly social animals living in large herds. They are primarily crepuscular (active at dawn and dusk) and graze on grasses. Known for their defensive behavior and can be very aggressive when threatened.",
+      "safetyInfo": "Extremely dangerous and unpredictable. Never approach on foot. Buffalos are responsible for more hunter deaths in Africa than any other large animal. They can charge without warning and are known to circle back on hunters.",
+      "conservationStatus": "NT",
+      "isDangerous": true,
+      "imageUrl": "/static/wildlife/buffalo.jpg"
+    },
+    {
+      "id": "loxodonta_africana",
+      "detected_class": "elephant",
+      "commonName": "African Elephant",
+      "scientificName": "Loxodonta africana",
+      "description": "The African elephant is the largest living terrestrial animal, characterized by its large ears, curved tusks, and highly intelligent nature. They play a crucial role in their ecosystem.",
+      "habitat": "Sub-Saharan Africa, ranging from dense forests to open savannas and semi-desert regions. Require large territories and access to water.",
+      "behavior": "Highly intelligent and social, living in matriarchal family groups. They communicate through infrasound and have excellent memory. Herbivorous, spending up to 16 hours a day feeding on vegetation.",
+      "safetyInfo": "Generally peaceful but can be extremely dangerous when provoked, protecting young, or in musth (males). Maintain at least 50 meters distance. Never get between an elephant and its calf. Respect their space and avoid sudden movements.",
+      "conservationStatus": "EN",
+      "isDangerous": true,
+      "imageUrl": "/static/wildlife/elephant.jpg"
+    },
+    {
+      "id": "diceros_bicornis",
+      "detected_class": "rhino",
+      "commonName": "Rhinoceros",
+      "scientificName": "Diceros bicornis",
+      "description": "The Black Rhinoceros is a critically endangered species known for its pointed upper lip adapted for browsing. Despite their name, they are typically grey in color.",
+      "habitat": "Tropical and subtropical grasslands, savannas, and shrublands in eastern and southern Africa. Prefer areas with thick vegetation and water sources.",
+      "behavior": "Solitary and territorial animals with poor eyesight but excellent hearing and sense of smell. They are browsers, feeding on leaves, branches, and shoots. Can be aggressive when surprised or threatened.",
+      "safetyInfo": "Very dangerous and will charge if they feel threatened. Despite their bulk, rhinos can run at speeds up to 55 km/h. Poor eyesight means they may charge at perceived threats. Keep distance of at least 100 meters and avoid making noise.",
+      "conservationStatus": "CR",
+      "isDangerous": true,
+      "imageUrl": "/static/wildlife/rhino.jpg"
+    },
+    {
+      "id": "equus_quagga",
+      "detected_class": "zebra",
+      "commonName": "Plains Zebra",
+      "scientificName": "Equus quagga",
+      "description": "The plains zebra is the most common and geographically widespread zebra species. Their distinctive black and white stripes are unique to each individual, like fingerprints.",
+      "habitat": "Grasslands and savannas of eastern and southern Africa. They prefer areas with short grass near water sources.",
+      "behavior": "Highly social animals living in small family groups led by a stallion. They are herbivores grazing primarily on grasses. Known for their stamina and ability to run long distances. Have excellent hearing and eyesight.",
+      "safetyInfo": "Generally not aggressive towards humans but can be unpredictable. Males can be territorial and may bite or kick if threatened. Maintain respectful distance of at least 20-30 meters. Can kick with considerable force if cornered.",
+      "conservationStatus": "NT",
+      "isDangerous": false,
+      "imageUrl": "/static/wildlife/zebra.jpg"
+    }
+  ],
+  "wildlife_stats": [
+    {
+      "wildlife_id": "syncerus_caffer",
+      "threatLevel": 90,
+      "proximityScore": 80,
+      "accuracy": 96,
+      "conservation_label": "Near Threatened",
+      "conservation_colorClass": "text-yellow-600"
+    },
+    {
+      "wildlife_id": "loxodonta_africana",
+      "threatLevel": 75,
+      "proximityScore": 70,
+      "accuracy": 98,
+      "conservation_label": "Endangered",
+      "conservation_colorClass": "text-orange-600"
+    },
+    {
+      "wildlife_id": "diceros_bicornis",
+      "threatLevel": 95,
+      "proximityScore": 85,
+      "accuracy": 97,
+      "conservation_label": "Critically Endangered",
+      "conservation_colorClass": "text-red-600"
+    },
+    {
+      "wildlife_id": "equus_quagga",
+      "threatLevel": 30,
+      "proximityScore": 45,
+      "accuracy": 94,
+      "conservation_label": "Near Threatened",
+      "conservation_colorClass": "text-yellow-600"
+    }
+  ]
+}
+
